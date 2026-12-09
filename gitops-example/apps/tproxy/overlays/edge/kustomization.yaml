@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+metadata:
+  name: tproxy-edge
+
+namespace: edge-system
+
+resources:
+  - ../../base
+  - tproxy-sealedsecret.yaml
+
+configMapGenerator:
+  - name: tproxy-config
+    literals:
+      - mqtt_broker=mqtt.edge-system
+      - mqtt_port=1883
+      - log_level=INFO
+      - transmission_rate_hz=5.0
+      - bridge_topic_out=tproxy/transport/edge-to-cloud
+      - bridge_topic_in=tproxy/transport/cloud-to-edge
+      - >-
+        local_intercept_topics=app/+/sensor/+/data/update,
+        app/+/controller/+/data/update

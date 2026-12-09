@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tproxy
+  labels:
+    app: tproxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tproxy
+  template:
+    metadata:
+      labels:
+        app: tproxy
+    spec:
+      containers:
+        - name: tproxy
+          image: ghcr.io/your-org/tproxy:latest
+          imagePullPolicy: "IfNotPresent"
+          env:
+            - name: TPROXY_MQTT_BROKER
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: mqtt_broker
+            - name: TPROXY_MQTT_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: mqtt_port
+            - name: TPROXY_LOCAL_INTERCEPT_TOPICS
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: local_intercept_topics
+            - name: TPROXY_BRIDGE_TOPIC_OUT
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: bridge_topic_out
+            - name: TPROXY_BRIDGE_TOPIC_IN
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: bridge_topic_in
+            - name: TPROXY_UNPACK_TOPIC_PREFIX
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: unpack_topic_prefix
+                  optional: true
+            - name: TPROXY_LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: log_level
+            - name: TPROXY_TRANSMISSION_RATE_HZ
+              valueFrom:
+                configMapKeyRef:
+                  name: tproxy-config
+                  key: transmission_rate_hz
+            - name: TPROXY_AES_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tproxy-secret
+                  key: encryption_key
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+          ports:
+            - containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10

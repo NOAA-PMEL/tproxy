@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+metadata:
+  name: tproxy-server
+
+namespace: server-system
+
+resources:
+  - ../../base
+  - tproxy-sealedsecret.yaml
+
+configMapGenerator:
+  - name: tproxy-config
+    literals:
+      - mqtt_broker=mqtt.server-system
+      - mqtt_port=1883
+      - log_level=INFO
+      - transmission_rate_hz=5.0
+      - bridge_topic_out=tproxy/transport/cloud-to-edge
+      - bridge_topic_in=tproxy/transport/edge-to-cloud
+      # Optional: set to "tscan/in" to route unpacked messages through tscan
+      - unpack_topic_prefix=
+      - >-
+        local_intercept_topics=app/+/controller/settings/request,
+        app/+/sensor/+/settings/request
